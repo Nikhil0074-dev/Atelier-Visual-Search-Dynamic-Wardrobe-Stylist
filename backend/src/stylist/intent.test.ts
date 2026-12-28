@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import { detectIntent, findAnchor } from './intent';
+assert.deepEqual(detectIntent('What should I wear for a client meeting tomorrow?'), { wantsPack: false, wantsOutfit: true, occasion: 'business' });
+assert.equal(detectIntent('Which clothes should I pack for a three-day trip?').wantsPack, true);
+assert.equal(detectIntent('Which clothes should I pack for a three-day trip?').wantsOutfit, false);
+assert.equal(detectIntent('Suggest an outfit for a rainy evening').wantsOutfit, true);
+assert.equal(detectIntent('show me alternatives to my navy sweater').wantsOutfit, false);
+const items = [{ name: 'navy wool sweater' }, { name: 'olive chino pants' }, { name: 'white tee' }];
+assert.equal(findAnchor('Find something that matches my olive chino pants', items)?.name, 'olive chino pants');
+assert.equal(findAnchor('alternatives to my navy sweater', items)?.name, 'navy wool sweater');
+assert.equal(findAnchor('what about shoes', items), undefined);
+console.log('intent tests passed');
