@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import { buildNotifications, DEFAULT_PREFS, isoWeekKey, parsePrefs } from './rules';
+assert.equal(isoWeekKey(new Date('2026-12-12')), '2026-W50');
+assert.equal(isoWeekKey(new Date('2026-01-01')), '2026-W01'); assert.equal(isoWeekKey(new Date('2027-01-01')), '2026-W53');
+assert.equal(isoWeekKey(new Date('2026-12-14')), '2026-W51', 'Monday starts a new week'); assert.equal(isoWeekKey(new Date('2026-12-13')), '2026-W50', 'Sunday ends the old one');
+assert.deepEqual(parsePrefs(null), DEFAULT_PREFS); assert.deepEqual(parsePrefs({ wash_due: false, junk: 1, unused: 'no' }), { enabled: true, wash_due: false, unused: true });
+const now = new Date('2026-12-12T10:00:00Z');
+const n = buildNotifications({ now, needsWash: ['white shirt', 'navy tee', 'grey tee', 'polo', 'henley'], unusedCount: 4, prefs: DEFAULT_PREFS });
+assert.equal(n.length, 2); assert.equal(n[0].title, '5 items are worth washing'); assert.match(n[0].body, /white shirt, navy tee, grey tee and 2 more/);
+assert.equal(n[0].dedupeKey, 'wash:2026-W50'); assert.equal(n[1].dedupeKey, 'unused:2026-12');
+assert.equal(buildNotifications({ now, needsWash: ['shirt'], unusedCount: 2, prefs: DEFAULT_PREFS }).map((x) => x.type).join(), 'wash_due', 'two long-unworn items are not worth a nudge');
+assert.equal(buildNotifications({ now, needsWash: ['shirt'], unusedCount: 0, prefs: DEFAULT_PREFS })[0].title, '1 item is worth washing');
+assert.deepEqual(buildNotifications({ now, needsWash: ['a'], unusedCount: 9, prefs: { ...DEFAULT_PREFS, enabled: false } }), [], 'master switch');
+assert.deepEqual(buildNotifications({ now, needsWash: ['a'], unusedCount: 9, prefs: { ...DEFAULT_PREFS, wash_due: false, unused: false } }), [], 'per-type switches');
+assert.notEqual(buildNotifications({ now: new Date('2026-12-21'), needsWash: ['a'], unusedCount: 0, prefs: DEFAULT_PREFS })[0].dedupeKey, n[0].dedupeKey, 'a new week can notify again');
+console.log('notification tests passed');
