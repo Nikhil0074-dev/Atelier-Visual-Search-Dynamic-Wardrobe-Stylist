@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import { needsWash, washMessage, washThreshold, Careable } from './care';
+const it = (o: Partial<Careable> = {}): Careable => ({ category: 'top', availability: 'clean', wearsSinceWash: 0, ...o });
+assert.equal(washThreshold(it()), 2); assert.equal(washThreshold(it({ category: 'bottom' })), 5);
+assert.equal(washThreshold(it({ category: 'shoes' })), null); assert.equal(washThreshold(it({ category: 'accessory' })), null);
+assert.equal(washThreshold(it({ material: ['Wool'] })), 4, 'wool lasts longer between washes');
+assert.equal(washThreshold(it({ careMethod: 'dry_clean' })), 4);
+assert.equal(washThreshold(it({ washAfterWears: 1 })), 1, 'per-item setting wins');
+assert.equal(washThreshold(it({ washAfterWears: 0, category: 'top' })), null, '0 means never suggest');
+assert.equal(washThreshold(it({ washAfterWears: 3, material: ['wool'] })), 3, 'explicit value is not doubled');
+assert.equal(needsWash(it({ wearsSinceWash: 1 })), false); assert.equal(needsWash(it({ wearsSinceWash: 2 })), true);
+assert.equal(needsWash(it({ wearsSinceWash: 9, availability: 'in_laundry' })), false, 'already in the wash');
+assert.equal(needsWash(it({ category: 'shoes', wearsSinceWash: 99 })), false);
+assert.equal(washMessage('white shirt', 3), 'Your white shirt has been worn 3 times since its last wash. Check its care label before washing.');
+assert.match(washMessage('tee', 1), /1 time since/);
+console.log('laundry tests passed');
