@@ -1,4 +1,4 @@
-# Atelier – Visual Search & Dynamic Wardrobe Stylist
+# Atelier - Visual Search & Dynamic Wardrobe Stylist
 
 Photograph your clothes once. Atelier removes backgrounds, embeds each item with CLIP, extracts attributes, scores outfit compatibility, and builds outfits for the weather and the occasion.
 
